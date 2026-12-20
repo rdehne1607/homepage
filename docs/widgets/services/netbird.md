@@ -17,3 +17,5 @@ widget:
   url: https://netbird.host.or.ip
   key: netbirdpersonalaccesstoken
 ```
+
+For this fork's group-filtered dashboard, see [NetBird in homelab mode](../../homelab.md#netbird). The private counters and OAuth management adapter are configured on the server.

@@ -1,3 +1,5 @@
+import { readNetbird } from "./netbird.mjs";
+
 // Only the operator-supplied catalog selects a source. Entries never supply a request URL.
 export function catalog() {
   const list = JSON.parse(process.env.HOMELAB_WIDGETS || "[]");
@@ -52,6 +54,10 @@ export async function bearer({ issuer, client, secret, scope, resource }, reques
   }
 }
 export async function readMetrics(ids, request = fetch) {
+  if (process.env.HOMEPAGE_NETBIRD_METRICS) {
+    if (ids.length !== 1 || ids[0] !== "netbird") throw Error("Unknown metrics source");
+    return readNetbird(request);
+  }
   const token = await bearer(
     {
       issuer: process.env.HOMEPAGE_OIDC_ISSUER,

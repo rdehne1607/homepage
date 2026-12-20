@@ -1,3 +1,4 @@
+import { netbirdGauges, netbirdManagement } from "./netbird.mjs";
 import { bearer } from "./widgets.mjs";
 
 const managers = {
@@ -81,22 +82,8 @@ export async function measure(type, get) {
       const { http } = await get("/api/overview");
       return fields({ Routers: http.routers.total, Services: http.services.total, Middleware: http.middlewares.total });
     }
-    case "netbird": {
-      const text = await get("/metrics");
-      const gauge = (k) =>
-        number(
-          text
-            .split("\n")
-            .find((l) => l.startsWith(k + " ") || l.startsWith(k + "{"))
-            ?.split(" ")
-            .at(-1),
-        );
-      return fields({
-        Connected: gauge("signal_active_peers"),
-        Relayed: gauge("relay_peers"),
-        Active: gauge("relay_peers_active"),
-      });
-    }
+    case "netbird":
+      return netbirdGauges(await get("/metrics"));
     default:
       throw Error("Unconfigured application");
   }
@@ -153,7 +140,8 @@ export async function collect(id, source, env = process.env, request = fetch) {
       if (auth === "qb" && [401, 403].includes(r.status)) cookies.delete(id);
       throw Error("Upstream status " + r.status);
     }
-    return type === "netbird" ? r.text() : r.json();
+    return type === "netbird" && auth === "prometheus" ? r.text() : r.json();
   };
+  if (type === "netbird" && auth === "oauth") return netbirdManagement(get);
   return measure(type, get);
 }

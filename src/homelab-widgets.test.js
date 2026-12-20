@@ -74,9 +74,9 @@ describe("Homelab application cards", () => {
     expect(
       await measure("netbird", async () => "signal_active_peers 2\nrelay_peers 1\nrelay_peers_active 0\n"),
     ).toEqual([
-      ["Connected", 2],
-      ["Relayed", 1],
-      ["Active", 0],
+      ["Signal peers", 2],
+      ["Relay peers", 1],
+      ["Relay active", 0],
     ]);
     expect(
       (
