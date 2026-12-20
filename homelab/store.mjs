@@ -1,5 +1,8 @@
-import Redis from "ioredis";
 import { randomUUID } from "node:crypto";
+
+import Redis from "ioredis";
+
+import { catalog } from "./widgets.mjs";
 
 const key = "homepage:v1";
 export function db() {
@@ -79,7 +82,7 @@ export function edit(data, sub, body) {
     requireThat(idx >= 0, 404);
     data.items.splice(idx, 1);
   } else {
-    requireThat(op === "save" && ["bookmark", "datetime", "greeting", "search", "service"].includes(type));
+    requireThat(op === "save" && ["bookmark", "datetime", "greeting", "search", "service", "metric"].includes(type));
     requireThat(typeof title === "string" && title.trim() && title.length <= 80);
     requireThat(typeof value === "string" && value.length <= 1024);
     requireThat(
@@ -96,6 +99,12 @@ export function edit(data, sub, body) {
         "Use an HTTPS address without credentials",
       );
     }
+    if (type === "metric")
+      requireThat(
+        catalog().some((entry) => entry.id === value),
+        400,
+        "Choose a configured widget",
+      );
     if (type === "datetime") {
       try {
         new Intl.DateTimeFormat("en", { timeZone: value });

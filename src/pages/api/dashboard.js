@@ -1,6 +1,7 @@
 import { getToken } from "next-auth/jwt";
 
 import { change, edit, Failure, read, requireThat, visible } from "../../../homelab/store.mjs";
+import { populate } from "../../../homelab/widgets.mjs";
 
 import { withAuth } from "utils/auth";
 
@@ -16,14 +17,14 @@ async function dashboard(req, res) {
     if (req.method === "GET") {
       const result = visible(await read(), token.sub, manage);
       if (!editor) result.admin = false;
-      return res.json(result);
+      return res.json(await populate(result, manage));
     }
     requireThat(req.method === "POST", 405);
     requireThat(
       req.headers.origin === process.env.NEXTAUTH_URL && req.headers["content-type"] === "application/json",
       403,
     );
-    return res.json(await change((data) => edit(data, token.sub, req.body)));
+    return res.json(await populate(await change((data) => edit(data, token.sub, req.body)), true));
   } catch (error) {
     return res
       .status(error.status || 503)

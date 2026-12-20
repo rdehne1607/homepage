@@ -8,6 +8,7 @@ import useSWR from "swr";
 import styles from "./dashboard.module.css";
 
 const types = {
+  metric: ["Application widget", "Application", ""],
   bookmark: ["Bookmark", "HTTPS address", "https://"],
   service: ["Service tile", "HTTPS address", "https://"],
   datetime: ["Clock", "Time zone", "Australia/Perth"],
@@ -29,7 +30,7 @@ async function load(url, body) {
     );
   return res.json();
 }
-function Editor({ item, groups, save, cancel }) {
+function Editor({ item, groups, save, cancel, catalog }) {
   const [type, setType] = useState(item?.type || "bookmark");
   return (
     <form
@@ -51,11 +52,13 @@ function Editor({ item, groups, save, cancel }) {
       <label>
         Type
         <select value={type} onChange={(e) => setType(e.target.value)}>
-          {Object.entries(types).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v[0]}
-            </option>
-          ))}
+          {Object.entries(types)
+            .filter(([k]) => k !== "metric" || catalog?.length)
+            .map(([k, v]) => (
+              <option key={k} value={k}>
+                {v[0]}
+              </option>
+            ))}
         </select>
       </label>
       <label>
@@ -64,7 +67,18 @@ function Editor({ item, groups, save, cancel }) {
       </label>
       <label>
         {types[type][1]}
-        {type === "search" ? (
+        {type === "metric" ? (
+          <select name="value" required defaultValue={item?.type === "metric" ? item.value : ""}>
+            <option value="" disabled>
+              Choose an application
+            </option>
+            {catalog.map((x) => (
+              <option value={x.id} key={x.id}>
+                {x.title}
+              </option>
+            ))}
+          </select>
+        ) : type === "search" ? (
           <select name="value" defaultValue={item?.value || "duckduckgo"}>
             {["duckduckgo", "google", "bing"].map((p) => (
               <option key={p}>{p}</option>
@@ -99,6 +113,26 @@ function Editor({ item, groups, save, cancel }) {
 }
 function Card({ item }) {
   const { type, title, value } = item;
+  if (type === "metric")
+    return (
+      <a className={styles.tile} href={item.href} rel="noreferrer">
+        <strong className={styles.appTitle}>
+          {title} <span aria-hidden="true">↗</span>
+        </strong>
+        {item.stats?.length ? (
+          <dl className={styles.stats}>
+            {item.stats.map(([label, count]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{count.toLocaleString("en-AU", { maximumFractionDigits: 1 })}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <span>Statistics unavailable</span>
+        )}
+      </a>
+    );
   if (type === "service")
     return (
       <a className={styles.tile} href={value} rel="noreferrer">
@@ -176,6 +210,7 @@ export default function Homelab() {
                 key={editing.id || "new"}
                 item={editing}
                 groups={data.groups}
+                catalog={data.catalog}
                 save={save}
                 cancel={() => setEditing(null)}
               />

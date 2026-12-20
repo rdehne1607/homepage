@@ -102,3 +102,36 @@
   display: inline-block;
   margin: 0 1.3rem 1rem 0;
 }
+.appTitle {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.appTitle span {
+  color: #86e5d2;
+  margin: 0;
+  font-size: 1rem;
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.stats dd {
+  font-size: 1.45rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #a3f1de;
+  line-height: 1.25;
+}
+.stats dt {
+  color: #bdd1e7;
+  font-size: 0.83rem;
+}
