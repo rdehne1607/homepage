@@ -1,0 +1,104 @@
+.shell {
+  min-height: 100%;
+  background: radial-gradient(ellipse at 10% 0%, #193956, transparent 55%), #0d1729;
+  color: #f1f6ff;
+  color-scheme: dark;
+  overflow: auto;
+}
+.inner {
+  max-width: 74rem;
+  margin: auto;
+  padding: clamp(1.5rem, 6vw, 5rem) 1.5rem;
+}
+.shell header,
+.row,
+.shell nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.shell header {
+  border-bottom: 1px solid #a2bfdf38;
+  padding-bottom: 1.5rem;
+}
+.shell header span {
+  font-size: 0.78rem;
+  letter-spacing: 0.19em;
+  color: #86e5d2;
+}
+.shell h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.shell h2,
+.tile strong {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+.shell p,
+.tile span {
+  color: #bdd1e7;
+  margin: 0.8rem 0;
+}
+.shell button,
+.shell input,
+.shell select {
+  border: 1px solid #809fbc70;
+  border-radius: 0.6rem;
+  padding: 0.65rem 1rem;
+  color: #f4f9ff;
+  background: #172a43;
+}
+.shell button:hover,
+.shell a:hover {
+  background: #254663;
+}
+.shell button[type="submit"] {
+  background: #85e5ce;
+  color: #102335;
+}
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin: 2rem 0;
+}
+.tile,
+.row,
+.edit {
+  border: 1px solid #a2bfdf38;
+  border-radius: 1rem;
+  padding: 1.4rem;
+  background: #172942aa;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  overflow-wrap: anywhere;
+  min-height: 8.5rem;
+}
+.shell :global(.bookmark-group) *,
+.tile :global(.information-widget-datetime) span {
+  color: #e7f1ff;
+}
+.row,
+.edit {
+  margin: 1rem 0;
+}
+.row div {
+  flex: 1;
+}
+.edit > label,
+.edit legend {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.edit fieldset label {
+  display: inline-block;
+  margin: 0 1.3rem 1rem 0;
+}

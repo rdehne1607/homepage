@@ -23,6 +23,15 @@ export async function proxy(req) {
   }
 
   const { pathname, search } = new URL(req.url);
+  if (process.env.HOMELAB_SCIM === "true") {
+    if (!authEnabled || !process.env.HOMEPAGE_OIDC_ISSUER) return new NextResponse(null, { status: 503 });
+    if (
+      pathname.startsWith("/api/") &&
+      !["/api/dashboard", "/api/healthcheck", "/api/config/custom.css"].includes(pathname)
+    ) {
+      return new NextResponse(null, { status: 404 });
+    }
+  }
   const isPublicAuthPath = pathname.startsWith("/api/healthcheck") || pathname === "/api/config/custom.css";
   if (authEnabled && !isPublicAuthPath) {
     // The MCP API handler authorizes both bearer tokens and Homepage sessions.
@@ -32,7 +41,7 @@ export async function proxy(req) {
 
     const token = await getToken({ req, secret: authSecret, secureCookie: secureCookie() });
     if (!token) {
-      const signInUrl = new URL("/auth/signin", req.url);
+      const signInUrl = new URL("/auth/signin", process.env.NEXTAUTH_URL || req.url);
       // Same-origin by construction, so this cannot be used as an open redirect
       signInUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
       return withPrivateCache(NextResponse.redirect(signInUrl));

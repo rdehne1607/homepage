@@ -1,12 +1,14 @@
 import classNames from "classnames";
 import BookmarksGroup from "components/bookmarks/group";
 import ErrorBoundary from "components/errorboundry";
+import Homelab from "components/homelab/dashboard";
 import QuickLaunch from "components/quicklaunch";
 import ServicesGroup from "components/services/group";
 import Tab, { slugifyAndEncode } from "components/tab";
 import Revalidate from "components/toggles/revalidate";
 import Widget from "components/widgets/widget";
 import { useTranslation } from "next-i18next/pages";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import dynamic from "next/dynamic";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -43,7 +45,12 @@ const Version = dynamic(() => import("components/version"), {
 
 const rightAlignedWidgets = ["weatherapi", "openweathermap", "weather", "openmeteo", "search", "datetime"];
 
-export const getServerSideProps = withPageAuth(async () => ({ props: await getDashboardData() }));
+export const getServerSideProps = withPageAuth(async () => ({
+  props:
+    process.env.HOMELAB_SCIM === "true"
+      ? { ...(await serverSideTranslations("en")), initialSettings: { homelab: true } }
+      : await getDashboardData(),
+}));
 
 function Index({ initialSettings, fallback }) {
   const windowFocused = useWindowFocus();
@@ -552,7 +559,7 @@ export default function Wrapper({ initialSettings, fallback }) {
             backgroundBrightness && `backdrop-brightness-${initialSettings.background.brightness}`,
           )}
         >
-          <Index initialSettings={initialSettings} fallback={fallback} />
+          {initialSettings.homelab ? <Homelab /> : <Index initialSettings={initialSettings} fallback={fallback} />}
         </div>
       </div>
     </>

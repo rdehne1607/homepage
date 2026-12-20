@@ -142,8 +142,23 @@ if (authEnabled) {
 
 export const authOptions = {
   providers,
+  ...(process.env.HOMELAB_SCIM === "true"
+    ? {
+        callbacks: {
+          async jwt({ token, account, profile }) {
+            if (account) {
+              if (account.provider !== "homepage-oidc" || !profile?.sub) throw Error("OIDC subject required");
+              token.provider = account.provider;
+              token.sub = profile.sub;
+            }
+            return token;
+          },
+        },
+      }
+    : {}),
   session: {
     strategy: "jwt",
+    ...(process.env.HOMELAB_SCIM === "true" ? { maxAge: 3600 } : {}),
   },
   secret: process.env.NEXTAUTH_SECRET,
   useSecureCookies: parsedAuthUrl?.protocol === "https:",
