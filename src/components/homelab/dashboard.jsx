@@ -22,7 +22,11 @@ async function load(url, body) {
       ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
       : { cache: "no-store" },
   );
-  if (!res.ok || res.redirected)
+  if (res.status === 401 || res.redirected) {
+    await signOut({ callbackUrl: "/auth/signin?autologin=0" });
+    throw Error("Session ended");
+  }
+  if (!res.ok)
     throw Error(
       res.status === 403
         ? "Your account does not have access."
@@ -195,7 +199,7 @@ export default function Homelab() {
                 {manage ? "View dashboard" : "Manage"}
               </button>
             )}
-            <button onClick={() => signOut({ callbackUrl: "/auth/signin" })}>Sign out</button>
+            <button onClick={() => signOut({ callbackUrl: "/auth/signin?autologin=0" })}>Sign out</button>
           </nav>
         </header>
         {error ? (

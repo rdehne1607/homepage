@@ -1,5 +1,6 @@
 import { getToken } from "next-auth/jwt";
 
+import { active } from "../../../homelab/session.mjs";
 import { change, edit, Failure, read, requireThat, visible } from "../../../homelab/store.mjs";
 import { populate } from "../../../homelab/widgets.mjs";
 
@@ -11,6 +12,7 @@ async function dashboard(req, res) {
   try {
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET, secureCookie: true });
     requireThat(token?.sub && token.provider === "homepage-oidc", 401);
+    requireThat(await active(token), 401);
     const manage = req.query.manage === "1" || req.method !== "GET";
     const editor = process.env.HOMELAB_EDITOR === "true";
     requireThat(!manage || editor, 403);

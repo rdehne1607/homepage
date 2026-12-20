@@ -3,6 +3,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
+import { end } from "../../../../homelab/session.mjs";
+
 import { withAllowedHost } from "utils/auth";
 import { applyNextAuthEnv, isAuthEnabled } from "utils/env";
 import createLogger from "utils/logger";
@@ -148,6 +150,9 @@ export const authOptions = {
           async jwt({ token, account, profile }) {
             if (account) {
               if (account.provider !== "homepage-oidc" || !profile?.sub) throw Error("OIDC subject required");
+              if (!account.refresh_token) throw Error("Missing browser grant");
+              token.grant = account.refresh_token;
+              token.client = clientId;
               token.provider = account.provider;
               token.sub = profile.sub;
             }
@@ -173,7 +178,9 @@ export const authOptions = {
   events: {
     signIn: async ({ account }) =>
       createLogger("nextauth").debug("Sign in via provider '%s'", account?.provider ?? "unknown"),
-    signOut: async () => createLogger("nextauth").debug("Sign out"),
+    signOut: async ({ token }) => {
+      if (process.env.HOMELAB_SCIM === "true") await end(token);
+    },
   },
 };
 
